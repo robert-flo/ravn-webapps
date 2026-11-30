@@ -29,6 +29,7 @@ resolve_browser() {
   for candidate in \
     google-chrome-stable \
     google-chrome \
+    google-chrome-beta \
     brave-bin \
     brave-browser \
     brave \
