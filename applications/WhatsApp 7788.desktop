@@ -1,6 +1,6 @@
 [Desktop Entry]
 Version=1.0
-Name=WhatsApp
+Name=WhatsApp 7788
 Exec=ravn-launch-webapp https://web.whatsapp.com/
 StartupWMClass=chrome-web.whatsapp.com__-Default
 Terminal=false
