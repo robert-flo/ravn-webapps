@@ -1,7 +1,7 @@
 [Desktop Entry]
 Version=1.0
 Name=GitHub
-Exec=ravn-launch-webapp "https://github.com/"
+Exec=ravn-launch-webapp "https://github.com/robert-flo?tab=repositories"
 Terminal=false
 Type=Application
 Icon=github
