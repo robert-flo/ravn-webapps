@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=luma
 StartupNotify=true
+StartupWMClass=chrome-luma.com__home-Default

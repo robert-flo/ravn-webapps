@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=platzi
 StartupNotify=true
+StartupWMClass=chrome-platzi.com__home_-Default

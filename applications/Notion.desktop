@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=notion
 StartupNotify=true
+StartupWMClass=chrome-www.notion.so__OMARCHY-28ae971e6e8b8025b230ec19f39596e7-Default

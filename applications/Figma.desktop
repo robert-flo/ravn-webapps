@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=figma
 StartupNotify=true
+StartupWMClass=chrome-figma.com__-Default

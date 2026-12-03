@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=m365-copilot-ai
 StartupNotify=true
+StartupWMClass=chrome-m365.cloud.microsoft__chat_-Default

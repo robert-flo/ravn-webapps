@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=fizzy
 StartupNotify=true
+StartupWMClass=chrome-app.fizzy.do__-Default

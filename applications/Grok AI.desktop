@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=grok-ai
 StartupNotify=true
+StartupWMClass=chrome-grok.com__-Default

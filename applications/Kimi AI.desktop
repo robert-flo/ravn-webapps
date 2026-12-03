@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=kimi-ai
 StartupNotify=true
+StartupWMClass=chrome-www.kimi.com__-Default

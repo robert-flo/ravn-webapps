@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=go-rails
 StartupNotify=true
+StartupWMClass=chrome-gorails.com__-Default

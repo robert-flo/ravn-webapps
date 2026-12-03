@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=claro-video
 StartupNotify=true
+StartupWMClass=chrome-www.clarovideo.com__elsalvador_homeuser-Default

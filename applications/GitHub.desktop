@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=github
 StartupNotify=true
+StartupWMClass=chrome-github.com__robert-flo-Default

@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=manus-ai
 StartupNotify=true
+StartupWMClass=chrome-manus.im__app-Default

@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=z
 StartupNotify=true
+StartupWMClass=chrome-chat.z.ai__-Default

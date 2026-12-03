@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=vix
 StartupNotify=true
+StartupWMClass=chrome-vix.com__es-es-Default

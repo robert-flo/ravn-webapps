@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=raindrop
 StartupNotify=true
+StartupWMClass=chrome-app.raindrop.io__my_0-Default

@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=tigo-sports
 StartupNotify=true
+StartupWMClass=chrome-www.tigosports.com.sv__inicio-Default

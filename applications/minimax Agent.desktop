@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=minimax
 StartupNotify=true
+StartupWMClass=chrome-agent.minimax.io__-Default
