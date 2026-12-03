@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=disney
 StartupNotify=true
+StartupWMClass=chrome-www.disneyplus.com__es-sv-Default

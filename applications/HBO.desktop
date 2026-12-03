@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=hbo
 StartupNotify=true
+StartupWMClass=chrome-play.hbomax.com__-Default

@@ -7,3 +7,4 @@ Type=Application
 Icon=honcho
 StartupNotify=true
 Categories=Development;Network;
+StartupWMClass=chrome-app.honcho.dev__usage-Default

@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=claude-ai
 StartupNotify=true
+StartupWMClass=chrome-claude.ai__new-Default

@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=xataka
 StartupNotify=true
+StartupWMClass=chrome-www.xataka.com__-Default

@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=ticktick
 StartupNotify=true
+StartupWMClass=chrome-ticktick.com__-Default

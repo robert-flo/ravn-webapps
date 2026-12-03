@@ -7,3 +7,4 @@ Terminal=false
 Icon=x
 Categories=Network;
 Keywords=web;webapp;browser;alt-account;
+StartupWMClass=chrome-x.com__home-Default

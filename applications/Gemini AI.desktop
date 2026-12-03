@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=gemini-ai
 StartupNotify=true
+StartupWMClass=chrome-gemini.google.com__app-Default

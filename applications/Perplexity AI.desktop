@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=perplexity-ai
 StartupNotify=true
+StartupWMClass=chrome-www.perplexity.ai__-Default

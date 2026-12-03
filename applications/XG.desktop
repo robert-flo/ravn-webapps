@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=x
 StartupNotify=true
+StartupWMClass=chrome-x.com__i_grok-Default

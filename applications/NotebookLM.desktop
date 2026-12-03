@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=notebooklm
 StartupNotify=true
+StartupWMClass=chrome-notebooklm.google.com__-Default

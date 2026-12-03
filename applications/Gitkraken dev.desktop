@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=gitkraken-dev
 StartupNotify=true
+StartupWMClass=chrome-gitkraken.dev__launchpad_personal-Default

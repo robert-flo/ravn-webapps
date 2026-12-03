@@ -6,3 +6,4 @@ Terminal=false
 Type=Application
 Icon=mistral-ai
 StartupNotify=true
+StartupWMClass=chrome-chat.mistral.ai__chat-Default
