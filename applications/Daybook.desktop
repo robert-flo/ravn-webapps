@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Name=Daybook
+Exec=ravn-launch-webapp "https://haku.25asab015.workers.dev/en_US/"
+Terminal=false
+Type=Application
+Icon=daybook
+StartupNotify=true
+StartupWMClass=chrome-haku.25asab015.workers.dev__en_US_-Default
