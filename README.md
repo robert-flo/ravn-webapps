@@ -26,6 +26,45 @@ sudo pacman -S ravn-webapps
 make install DESTDIR=/
 ```
 
+### En el usuario, sin sudo
+
+Si el paquete ya dejó `ravn-launch-webapp` en el PATH, podés instalar solo los lanzadores y los iconos en tu `$HOME`:
+
+```bash
+make install-user
+# y para quitarlos:
+make uninstall-user
+```
+
+Eso copia los `.desktop` a `~/.local/share/applications` y los iconos a `~/.local/share/icons/hicolor/{256x256,48x48,scalable}/apps`. No instala `bin/`. Para una prueba en un home ficticio: `make install-user HOME=/tmp/prueba`.
+
+---
+
+## Agregar una webapp
+
+Para añadir un lanzador de navegador nuevo, desde la raíz del repo (hace falta ImageMagick 7, el comando `magick`):
+
+```bash
+make new-webapp NAME=Daybook URL=https://haku.25asab015.workers.dev/en_US/
+# o con un icono local o remoto:
+make new-webapp NAME=Daybook URL=https://haku.25asab015.workers.dev/en_US/ ICON=./mi-icono.png
+```
+
+El script hace cuatro cosas:
+
+1. Escribe `applications/<NAME>.desktop` en el formato de las demás webapps de navegador (`Exec=ravn-launch-webapp "<url>"`, `StartupNotify`, `StartupWMClass`).
+2. Calcula el `StartupWMClass` con la regla de Chrome: `chrome-<host>__<ruta>-Default`. Se descartan la query y el fragmento; cada `/` de la ruta se reemplaza por `_` (la barra inicial no cuenta). Ejemplos: `https://luma.com/home` → `chrome-luma.com__home-Default`; `https://haku.25asab015.workers.dev/en_US/` → `chrome-haku.25asab015.workers.dev__en_US_-Default`; `https://github.com/robert-flo?tab=repositories` → `chrome-github.com__robert-flo-Default`.
+3. Guarda la fuente en `icons/src` y genera siempre PNG de 256 y 48 en `icons/hicolor`. Si no pasás `ICON`, busca en la página un `<link rel="apple-touch-icon">` o `rel="icon"` y prefiere un PNG. Si el archivo es un SVG con CSS (`prefers-color-scheme`) o una marca sobre fondo transparente, lo rasteriza sobre un fondo claro redondeado para que el lanzador no lo pierda en un tema oscuro.
+4. El identificador del icono se deriva del nombre, igual que en `scripts/generate_icons.py` (`Daybook` → `daybook`). Si choca con un `.desktop` o un icono que ya está en el repo, o con uno que ya proveen `omarchy` u `omarchy-settings` (lista más abajo), el script se niega a escribirlo: hay que elegir un nombre distinto. No reutilices un id que el tema de iconos ya traiga.
+
+Los PNG son los que hay que publicar: un SVG con `<style>` y `@media (prefers-color-scheme)` no lo muestra bien el lanzador.
+
+Quickshell (`clavis`) carga los iconos al arrancar. Después de instalar uno nuevo, reiniciá el shell para verlo:
+
+```bash
+qs -c clavis -n
+```
+
 ---
 
 ## 📄 Licencia

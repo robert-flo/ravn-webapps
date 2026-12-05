@@ -1,0 +1,534 @@
+#!/usr/bin/env python3
+"""Crea una webapp de navegador: .desktop, fuente en icons/src e iconos PNG 256/48."""
+
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from html.parser import HTMLParser
+from urllib.error import HTTPError, URLError
+from urllib.parse import urljoin, urlsplit
+from urllib.request import Request, urlopen
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+APPLICATIONS = os.path.join(REPO_ROOT, "applications")
+SRC_DIR = os.path.join(REPO_ROOT, "icons", "src")
+DST_256 = os.path.join(REPO_ROOT, "icons", "hicolor", "256x256", "apps")
+DST_48 = os.path.join(REPO_ROOT, "icons", "hicolor", "48x48", "apps")
+DST_SCALABLE = os.path.join(REPO_ROOT, "icons", "hicolor", "scalable", "apps")
+
+# Iconos que ya instalan omarchy u omarchy-settings; no hay que volver a
+# empaquetarlos (ver README, sección «Iconos que provee omarchy-settings»).
+OMARCHY_ICON_IDS = frozenset(
+    {
+        "basecamp",
+        "battle-net",
+        "chatgpt",
+        "disk-usage",
+        "docker",
+        "google-contacts",
+        "google-maps",
+        "google-messages",
+        "google-photos",
+        "hey",
+        "imv",
+        "netflix",
+        "omarchy-discord",
+        "retro-gaming",
+        "whatsapp",
+        "windows",
+        "x",
+        "youtube",
+        "zoom",
+    }
+)
+
+USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) ravn-webapps-new-webapp/1.0"
+FETCH_TIMEOUT = 20
+# Por debajo de este alfa medio el dibujo es una marca sobre transparencia.
+FLAT_ALPHA_THRESHOLD = 0.40
+FLAT_CANVAS = 512
+FLAT_RADIUS = 102  # ~20 % del lienzo, como el icono de Daybook
+FLAT_MARK_RATIO = 0.74
+FLAT_BG = "#f2f2f2"
+
+
+def die(msg: str, code: int = 1) -> None:
+    print(f"error: {msg}", file=sys.stderr)
+    raise SystemExit(code)
+
+
+def usage() -> None:
+    die(
+        "uso: scripts/new-webapp NOMBRE URL [ICONO]\n"
+        "      make new-webapp NAME=Nombre URL=https://ejemplo.com/ [ICON=ruta-o-url]",
+        2,
+    )
+
+
+def icon_id_from_name(name: str) -> str:
+    return re.sub(r"[^a-zA-Z0-9]+", "-", name).lower().strip("-")
+
+
+def startup_wmclass(url: str) -> str:
+    """Clase de ventana de Chrome: chrome-<host>__<ruta con / → _>-Default.
+
+    Se descartan la query y el fragmento. La barra inicial de la ruta se
+    quita; las demás (incluida una barra final) pasan a '_'.
+    """
+    parts = urlsplit(url)
+    host = (parts.hostname or parts.netloc.split("@")[-1].split(":")[0] or "").lower()
+    path = parts.path[1:] if parts.path.startswith("/") else parts.path
+    path = path.replace("/", "_")
+    return f"chrome-{host}__{path}-Default"
+
+
+def require_magick() -> str:
+    path = shutil.which("magick")
+    if not path:
+        die("hace falta ImageMagick 7 (`magick`) en el PATH")
+    return path
+
+
+def run_magick(args: list[str]) -> None:
+    try:
+        subprocess.run(["magick", *args], check=True, capture_output=True, text=True)
+    except subprocess.CalledProcessError as exc:
+        detail = (exc.stderr or exc.stdout or "").strip() or str(exc)
+        die(f"falló magick: {detail}")
+
+
+def slug_existing_sources() -> set[str]:
+    ids: set[str] = set()
+    if not os.path.isdir(SRC_DIR):
+        return ids
+    for fname in os.listdir(SRC_DIR):
+        if fname.startswith("."):
+            continue
+        base, _ext = os.path.splitext(fname)
+        icon_id = icon_id_from_name(base)
+        if icon_id:
+            ids.add(icon_id)
+    return ids
+
+
+def existing_hicolor_ids() -> set[str]:
+    ids: set[str] = set()
+    for folder in (DST_256, DST_48, DST_SCALABLE):
+        if not os.path.isdir(folder):
+            continue
+        for fname in os.listdir(folder):
+            if fname.startswith("."):
+                continue
+            base, _ext = os.path.splitext(fname)
+            if base:
+                ids.add(base.lower())
+    return ids
+
+
+def desktop_path(name: str) -> str:
+    return os.path.join(APPLICATIONS, f"{name}.desktop")
+
+
+def check_collisions(name: str, icon_id: str) -> None:
+    if not icon_id:
+        die(f"el nombre «{name}» no produce un identificador de icono válido")
+    dest = desktop_path(name)
+    if os.path.exists(dest):
+        die(f"ya existe {os.path.relpath(dest, REPO_ROOT)}")
+    if os.path.isdir(APPLICATIONS):
+        wanted = f"{name}.desktop".lower()
+        for fname in os.listdir(APPLICATIONS):
+            if fname.lower() == wanted:
+                die(f"ya existe applications/{fname}")
+    if icon_id in OMARCHY_ICON_IDS:
+        die(
+            f"el icono «{icon_id}» ya lo provee omarchy-settings; "
+            "elegí un nombre distinto para no solapar el paquete"
+        )
+    taken = slug_existing_sources() | existing_hicolor_ids()
+    if icon_id in taken:
+        die(f"el icono «{icon_id}» ya está en el repositorio; elegí un nombre distinto")
+
+
+def http_get(url: str) -> tuple[bytes, str, str]:
+    req = Request(url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urlopen(req, timeout=FETCH_TIMEOUT) as resp:
+            data = resp.read()
+            ctype = resp.headers.get("Content-Type", "")
+            final = resp.geturl() or url
+            return data, ctype, final
+    except HTTPError as exc:
+        die(f"no pude bajar {url} (HTTP {exc.code})")
+    except URLError as exc:
+        die(f"no pude bajar {url} ({exc.reason})")
+    except TimeoutError:
+        die(f"se agotó el tiempo al bajar {url}")
+    raise AssertionError("unreachable")
+
+
+class IconLinkParser(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.links: list[dict[str, str]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag != "link":
+            return
+        data = {k.lower(): (v or "") for k, v in attrs}
+        href = data.get("href", "").strip()
+        rel = data.get("rel", "").strip().lower()
+        if not href or not rel:
+            return
+        tokens = set(rel.split())
+        interesting = {
+            "icon",
+            "shortcut",
+            "apple-touch-icon",
+            "apple-touch-icon-precomposed",
+            "mask-icon",
+        }
+        if tokens & interesting:
+            self.links.append(
+                {
+                    "href": href,
+                    "rel": rel,
+                    "type": data.get("type", "").strip().lower(),
+                    "sizes": data.get("sizes", "").strip().lower(),
+                }
+            )
+
+
+def parse_size(sizes: str) -> int:
+    best = 0
+    for part in sizes.replace(",", " ").split():
+        if part == "any":
+            continue
+        m = re.match(r"^(\d+)x(\d+)$", part)
+        if m:
+            best = max(best, int(m.group(1)), int(m.group(2)))
+        elif part.isdigit():
+            best = max(best, int(part))
+    return best
+
+
+def icon_score(link: dict[str, str]) -> int:
+    rel = set(link["rel"].split())
+    href = link["href"].lower().split("?", 1)[0]
+    typ = link["type"]
+    score = parse_size(link["sizes"])
+    if "apple-touch-icon" in rel or "apple-touch-icon-precomposed" in rel:
+        score += 1000
+    if typ == "image/png" or href.endswith(".png"):
+        score += 200
+    elif typ in {"image/jpeg", "image/jpg", "image/webp"} or href.endswith(
+        (".jpg", ".jpeg", ".webp")
+    ):
+        score += 150
+    elif typ in {"image/x-icon", "image/vnd.microsoft.icon"} or href.endswith(".ico"):
+        score += 50
+    elif typ == "image/svg+xml" or href.endswith(".svg"):
+        score += 20
+    if "mask-icon" in rel:
+        score -= 500
+    return score
+
+
+def discover_icon_url(page_url: str) -> str:
+    try:
+        data, ctype, final = http_get(page_url)
+    except SystemExit:
+        favicon = urljoin(page_url, "/favicon.ico")
+        print(f"aviso: no pude leer la página; pruebo {favicon}", file=sys.stderr)
+        return favicon
+
+    base = final
+    # charset isn't critical; html.parser accepts a best-effort decode.
+    text = data.decode("utf-8", errors="replace")
+    if "html" not in ctype.lower() and "<link" not in text.lower():
+        return urljoin(base, "/favicon.ico")
+
+    parser = IconLinkParser()
+    try:
+        parser.feed(text)
+    except Exception:
+        return urljoin(base, "/favicon.ico")
+
+    if not parser.links:
+        return urljoin(base, "/favicon.ico")
+    best = max(parser.links, key=icon_score)
+    return urljoin(base, best["href"])
+
+
+def sniff_ext(data: bytes, content_type: str, url: str) -> str:
+    if data.startswith(b"\x89PNG\r\n\x1a\n"):
+        return ".png"
+    if data.startswith(b"\xff\xd8"):
+        return ".jpg"
+    if data[:6] in {b"GIF87a", b"GIF89a"}:
+        return ".gif"
+    if data.startswith(b"RIFF") and b"WEBP" in data[8:16]:
+        return ".webp"
+    if data.startswith((b"\x00\x00\x01\x00", b"\x00\x00\x02\x00")):
+        return ".ico"
+    head = data.lstrip()[:400].lower()
+    if head.startswith(b"<svg") or (head.startswith(b"<?xml") and b"<svg" in data[:4000].lower()):
+        return ".svg"
+    ctype = content_type.split(";", 1)[0].strip().lower()
+    ctype_map = {
+        "image/png": ".png",
+        "image/jpeg": ".jpg",
+        "image/jpg": ".jpg",
+        "image/webp": ".webp",
+        "image/gif": ".gif",
+        "image/svg+xml": ".svg",
+        "image/x-icon": ".ico",
+        "image/vnd.microsoft.icon": ".ico",
+    }
+    if ctype in ctype_map:
+        return ctype_map[ctype]
+    path = urlsplit(url).path.lower()
+    for ext in (".png", ".svg", ".ico", ".jpg", ".jpeg", ".webp", ".gif"):
+        if path.endswith(ext):
+            return ".jpg" if ext == ".jpeg" else ext
+    return ".png"
+
+
+def largest_frame_src(path: str) -> str:
+    try:
+        out = subprocess.check_output(
+            ["magick", "identify", "-format", "%w %h\n", path],
+            text=True,
+        )
+    except subprocess.CalledProcessError:
+        return path
+    frames = []
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) >= 2 and parts[0].isdigit() and parts[1].isdigit():
+            frames.append((int(parts[0]) * int(parts[1]), len(frames)))
+    if len(frames) <= 1:
+        return path
+    index = max(frames)[1]
+    return f"{path}[{index}]"
+
+
+def svg_density(src: str, min_px: int) -> int:
+    """Rasteriza el SVG al menos a min_px de lado, no al ancho intrínseco."""
+    try:
+        out = subprocess.check_output(
+            ["magick", "identify", "-format", "%w %h", src], text=True
+        ).strip()
+        w, h = map(int, out.split())
+        longest = max(w, h, 1)
+    except (subprocess.CalledProcessError, ValueError):
+        return 96
+    return max(72, round(72 * min_px / longest))
+
+
+def rasterize_working_png(src: str, dest: str, box: int = 1024) -> None:
+    ref = largest_frame_src(src)
+    args = ["-background", "none"]
+    if os.path.splitext(src)[1].lower() == ".svg":
+        args = ["-density", str(svg_density(src, box)), "-background", "none"]
+    run_magick(
+        [
+            *args,
+            ref,
+            "-resize",
+            f"{box}x{box}",
+            f"PNG32:{dest}",
+        ]
+    )
+
+
+def mean_alpha(path: str) -> float:
+    try:
+        out = subprocess.check_output(
+            [
+                "magick",
+                path,
+                "-background",
+                "none",
+                "-alpha",
+                "extract",
+                "-format",
+                "%[fx:mean]",
+                "info:",
+            ],
+            text=True,
+        )
+    except subprocess.CalledProcessError as exc:
+        die(f"no pude medir el alfa de {path}: {exc}")
+    try:
+        return float(out.strip())
+    except ValueError:
+        return 1.0
+
+
+def flatten_on_light_background(src_png: str, dest_png: str) -> None:
+    size = FLAT_CANVAS
+    radius = FLAT_RADIUS
+    mark = int(size * FLAT_MARK_RATIO)
+    work = os.path.dirname(dest_png)
+    bg = os.path.join(work, "bg.png")
+    mark_path = os.path.join(work, "mark.png")
+    run_magick(
+        [
+            "-size",
+            f"{size}x{size}",
+            "xc:none",
+            "-fill",
+            FLAT_BG,
+            "-draw",
+            f"roundrectangle 0,0 {size - 1},{size - 1} {radius},{radius}",
+            bg,
+        ]
+    )
+    run_magick(
+        [
+            src_png,
+            "-trim",
+            "+repage",
+            "-background",
+            "none",
+            "-resize",
+            f"{mark}x{mark}",
+            mark_path,
+        ]
+    )
+    run_magick(
+        [
+            bg,
+            mark_path,
+            "-gravity",
+            "center",
+            "-compose",
+            "over",
+            "-composite",
+            f"PNG32:{dest_png}",
+        ]
+    )
+
+
+def write_hicolor_pngs(src: str, icon_id: str) -> None:
+    os.makedirs(DST_256, exist_ok=True)
+    os.makedirs(DST_48, exist_ok=True)
+    for size, dest_dir in ((256, DST_256), (48, DST_48)):
+        dest = os.path.join(dest_dir, f"{icon_id}.png")
+        run_magick(
+            [
+                src,
+                "-thumbnail",
+                f"{size}x{size}",
+                "-background",
+                "transparent",
+                "-gravity",
+                "center",
+                "-extent",
+                f"{size}x{size}",
+                f"PNG32:{dest}",
+            ]
+        )
+
+
+def write_desktop(name: str, url: str, icon_id: str) -> str:
+    os.makedirs(APPLICATIONS, exist_ok=True)
+    path = desktop_path(name)
+    body = (
+        "[Desktop Entry]\n"
+        "Version=1.0\n"
+        f"Name={name}\n"
+        f'Exec=ravn-launch-webapp "{url}"\n'
+        "Terminal=false\n"
+        "Type=Application\n"
+        f"Icon={icon_id}\n"
+        "StartupNotify=true\n"
+        f"StartupWMClass={startup_wmclass(url)}\n"
+    )
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(body)
+    return path
+
+
+def load_icon_bytes(icon_arg: str | None, page_url: str) -> tuple[bytes, str, str]:
+    if not icon_arg:
+        icon_url = discover_icon_url(page_url)
+        print(f"icono descubierto: {icon_url}")
+        data, ctype, final = http_get(icon_url)
+        return data, sniff_ext(data, ctype, final), "remote"
+
+    if re.match(r"^https?://", icon_arg, re.I):
+        data, ctype, final = http_get(icon_arg)
+        return data, sniff_ext(data, ctype, final), "remote"
+
+    src = os.path.abspath(icon_arg)
+    if not os.path.isfile(src):
+        die(f"no encuentro el icono {icon_arg}")
+    with open(src, "rb") as fh:
+        data = fh.read()
+    ext = sniff_ext(data, "", src)
+    # Prefer the real suffix when the sniff is generic but the file is named.
+    given = os.path.splitext(src)[1].lower()
+    if given in {".png", ".svg", ".ico", ".jpg", ".jpeg", ".webp", ".gif"}:
+        ext = ".jpg" if given == ".jpeg" else given
+    return data, ext, "local"
+
+
+def main(argv: list[str]) -> None:
+    if len(argv) not in {3, 4}:
+        usage()
+    name = argv[1].strip()
+    url = argv[2].strip()
+    icon_arg = argv[3].strip() if len(argv) == 4 else None
+    if icon_arg == "":
+        icon_arg = None
+
+    if not name or name in {".", ".."} or "/" in name or "\x00" in name:
+        die("el nombre no puede estar vacío ni contener '/'")
+    if not re.match(r"^https?://", url, re.I):
+        die("la URL tiene que empezar con http:// o https://")
+    if '"' in url or "\n" in url or "\r" in url:
+        die("la URL no puede llevar comillas ni saltos de línea")
+
+    icon_id = icon_id_from_name(name)
+    check_collisions(name, icon_id)
+    require_magick()
+
+    data, ext, _origin = load_icon_bytes(icon_arg, url)
+
+    os.makedirs(SRC_DIR, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="ravn-webapp-") as tmp:
+        raw_path = os.path.join(tmp, f"source{ext}")
+        with open(raw_path, "wb") as fh:
+            fh.write(data)
+        working = os.path.join(tmp, "working.png")
+        rasterize_working_png(raw_path, working)
+        if mean_alpha(working) < FLAT_ALPHA_THRESHOLD:
+            flat = os.path.join(tmp, "flat.png")
+            flatten_on_light_background(working, flat)
+            source_dest = os.path.join(SRC_DIR, f"{name}.png")
+            shutil.copy2(flat, source_dest)
+            print(
+                "el icono venía sobre fondo transparente; lo aplané en un "
+                "fondo claro redondeado"
+            )
+        else:
+            source_dest = os.path.join(SRC_DIR, f"{name}{ext}")
+            shutil.copy2(raw_path, source_dest)
+        write_hicolor_pngs(source_dest, icon_id)
+
+    desktop = write_desktop(name, url, icon_id)
+    print(f"escrito {os.path.relpath(desktop, REPO_ROOT)}")
+    print(f"icono {icon_id} ({os.path.relpath(source_dest, REPO_ROOT)})")
+    print(f"StartupWMClass={startup_wmclass(url)}")
+    print("para ver el icono nuevo en clavis: qs -c clavis -n")
+
+
+if __name__ == "__main__":
+    main(sys.argv)
