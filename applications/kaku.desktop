@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Name=kaku
+Exec=ravn-launch-webapp "https://kaku.25asab015.workers.dev/en_US/"
+Terminal=false
+Type=Application
+Icon=kaku
+StartupNotify=true
+StartupWMClass=chrome-kaku.25asab015.workers.dev__en_US_-Default
