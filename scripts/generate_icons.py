@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 """
 Genera y normaliza los iconos hicolor a partir de los archivos en icons/src/.
-Las fuentes SVG se copian a scalable/ y también se rasterizan a PNG de 256 y 48.
+Todas las fuentes (incluidos los SVG) se rasterizan a PNG de 256 y 48 para
+evitar incompatibilidades de Qt/Quickshell con SVG (estilos CSS, prefers-color-scheme).
 No se emiten los iconos que ya instalan omarchy u omarchy-settings (ver README).
 """
-import os, glob, re, shutil, subprocess
+import os, glob, re, subprocess
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_DIR = os.path.join(REPO_ROOT, "icons", "src")
 DST_256 = os.path.join(REPO_ROOT, "icons", "hicolor", "256x256", "apps")
 DST_48 = os.path.join(REPO_ROOT, "icons", "hicolor", "48x48", "apps")
-DST_SCALABLE = os.path.join(REPO_ROOT, "icons", "hicolor", "scalable", "apps")
 
 # Misma lista que scripts/new-webapp y que el README.
 OMARCHY_ICON_IDS = frozenset({
@@ -22,7 +22,6 @@ OMARCHY_ICON_IDS = frozenset({
 
 os.makedirs(DST_256, exist_ok=True)
 os.makedirs(DST_48, exist_ok=True)
-os.makedirs(DST_SCALABLE, exist_ok=True)
 
 def svg_density(src, min_px):
     """Rasteriza el SVG al menos a min_px de lado, no al ancho intrínseco (p. ej. 64)."""
@@ -50,8 +49,6 @@ for icon in glob.glob(f"{SRC_DIR}/*"):
     icon_id = re.sub(r"[^a-zA-Z0-9]+", "-", base).lower().strip("-")
     if icon_id in OMARCHY_ICON_IDS:
         continue
-    if ext.lower() == ".svg":
-        shutil.copy2(icon, os.path.join(DST_SCALABLE, f"{icon_id}.svg"))
     rasterize(icon, DST_256, 256, icon_id)
     rasterize(icon, DST_48, 48, icon_id)
 

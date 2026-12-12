@@ -36,7 +36,7 @@ make install-user
 make uninstall-user
 ```
 
-Eso copia los `.desktop` a `~/.local/share/applications` y los iconos a `~/.local/share/icons/hicolor/{256x256,48x48,scalable}/apps`. No instala `bin/`. Para una prueba en un home ficticio: `make install-user HOME=/tmp/prueba`.
+Eso copia los `.desktop` a `~/.local/share/applications` y los iconos a `~/.local/share/icons/hicolor/{256x256,48x48}/apps`. No instala `bin/`. Para una prueba en un home ficticio: `make install-user HOME=/tmp/prueba`.
 
 ---
 
@@ -59,10 +59,13 @@ El script hace cuatro cosas:
 
 Los PNG son los que hay que publicar: un SVG con `<style>` y `@media (prefers-color-scheme)` no lo muestra bien el lanzador.
 
-Quickshell (`clavis`) carga los iconos al arrancar. Después de instalar uno nuevo, reiniciá el shell para verlo:
+Quickshell (`clavis`) carga los iconos al arrancar. Después de instalar uno nuevo, reiniciá el shell para verlo y podés validar todas las webapps:
 
 ```bash
-qs -c clavis -n
+make install-user
+make reload-clavis   # reinicia clavis-shell.service (o qs -c clavis -n)
+make verify          # valida StartupWMClass, duplicados e iconos del repo
+make verify-dock     # valida además el emparejamiento real en Quickshell/Clavis
 ```
 
 ---

@@ -387,7 +387,7 @@ def flatten_on_light_background(src_png: str, dest_png: str) -> None:
             FLAT_BG,
             "-draw",
             f"roundrectangle 0,0 {size - 1},{size - 1} {radius},{radius}",
-            bg,
+            f"PNG32:{bg}",
         ]
     )
     run_magick(
@@ -399,7 +399,7 @@ def flatten_on_light_background(src_png: str, dest_png: str) -> None:
             "none",
             "-resize",
             f"{mark}x{mark}",
-            mark_path,
+            f"PNG32:{mark_path}",
         ]
     )
     run_magick(
@@ -527,7 +527,10 @@ def main(argv: list[str]) -> None:
     print(f"escrito {os.path.relpath(desktop, REPO_ROOT)}")
     print(f"icono {icon_id} ({os.path.relpath(source_dest, REPO_ROOT)})")
     print(f"StartupWMClass={startup_wmclass(url)}")
-    print("para ver el icono nuevo en clavis: qs -c clavis -n")
+    print(
+        "para ver el icono nuevo en clavis: "
+        "make install-user && systemctl --user restart clavis-shell.service"
+    )
 
 
 if __name__ == "__main__":

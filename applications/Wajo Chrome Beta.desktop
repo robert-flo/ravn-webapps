@@ -2,9 +2,9 @@
 Version=1.0
 Type=Application
 Name=wajo qu
-Exec=google-chrome-beta --app="https://wajo.ai/fo/"
+Exec=google-chrome-beta --class=chrome-beta-wajo.ai__fo_-Default --app="https://wajo.ai/fo/"
 Terminal=false
 Icon=wajo
 Categories=Network;
 Keywords=web;webapp;browser;alt-account;chrome-beta;
-StartupWMClass=chrome-wajo.ai__fo_-Default
+StartupWMClass=chrome-beta-wajo.ai__fo_-Default

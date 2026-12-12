@@ -6,4 +6,5 @@ Terminal=false
 Type=Application
 Icon=hey
 StartupNotify=true
+StartupWMClass=chrome-app.hey.com__-Default
 MimeType=x-scheme-handler/mailto

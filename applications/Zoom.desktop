@@ -6,4 +6,5 @@ Terminal=false
 Type=Application
 Icon=zoom
 StartupNotify=true
+StartupWMClass=chrome-app.zoom.us__wc_home-Default
 MimeType=x-scheme-handler/zoommtg;x-scheme-handler/zoomus
