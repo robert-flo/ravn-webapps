@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Name=Unixporn
+Exec=ravn-launch-webapp "https://www.reddit.com/r/unixporn/"
+Terminal=false
+Type=Application
+Icon=unixporn
+StartupNotify=true
+StartupWMClass=chrome-www.reddit.com__r_unixporn_-Default
