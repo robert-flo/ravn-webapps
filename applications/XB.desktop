@@ -4,6 +4,6 @@ Name=XB
 Exec=ravn-launch-webapp "https://x.com/i/bookmarks"
 Terminal=false
 Type=Application
-Icon=x
+Icon=ravn-x
 StartupNotify=true
 StartupWMClass=chrome-x.com__i_bookmarks-Default

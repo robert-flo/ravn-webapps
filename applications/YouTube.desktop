@@ -5,5 +5,5 @@ Exec=ravn-launch-webapp https://youtube.com/
 StartupWMClass=chrome-youtube.com__-Default
 Terminal=false
 Type=Application
-Icon=youtube
+Icon=ravn-youtube
 StartupNotify=true

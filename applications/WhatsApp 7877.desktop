@@ -4,7 +4,7 @@ Type=Application
 Name=WhatsApp 7877
 Exec=microsoft-edge-stable --app="https://web.whatsapp.com/"
 Terminal=false
-Icon=whatsapp
+Icon=ravn-whatsapp
 Categories=Network;
 Keywords=web;webapp;browser;alt-account;
 StartupWMClass=msedge-web.whatsapp.com__-Default
