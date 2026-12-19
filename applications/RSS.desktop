@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Name=RSS
+Exec=ravn-launch-webapp "https://x.com/i/lists/2134166290973466793"
+Terminal=false
+Type=Application
+Icon=ravn-x
+StartupNotify=true
+StartupWMClass=chrome-x.com__i_lists_2134166290973466793-Default
