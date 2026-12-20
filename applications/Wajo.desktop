@@ -1,9 +1,0 @@
-[Desktop Entry]
-Version=1.0
-Name=wajo 25
-Exec=ravn-launch-webapp https://wajo.ai/fo/
-Terminal=false
-Type=Application
-Icon=wajo
-StartupNotify=true
-StartupWMClass=chrome-wajo.ai__fo_-Default

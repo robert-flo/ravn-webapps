@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=wajo th
+Exec=google-chrome-canary --class=chrome-canary-wajo.ai__fo_-Default --app="https://wajo.ai/fo/"
+Terminal=false
+Icon=wajo
+Categories=Network;
+Keywords=web;webapp;browser;alt-account;chrome-canary;
+StartupWMClass=chrome-canary-wajo.ai__fo_-Default
+StartupNotify=true

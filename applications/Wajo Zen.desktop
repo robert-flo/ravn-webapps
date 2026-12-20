@@ -1,9 +1,0 @@
-[Desktop Entry]
-Version=1.0
-Type=Application
-Name=wajo th
-Exec=zen-browser --new-window https://wajo.ai/fo/
-Terminal=false
-Icon=wajo
-Categories=Network;
-Keywords=web;webapp;browser;alt-account;zen;
