@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Name=X Bookmarks
+Exec=ravn-launch-webapp "https://robert-flo.github.io/x-bookmarks/"
+Terminal=false
+Type=Application
+Icon=x-bookmarks
+StartupNotify=true
+StartupWMClass=chrome-robert-flo.github.io__x-bookmarks_-Default
