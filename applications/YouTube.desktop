@@ -1,8 +1,8 @@
 [Desktop Entry]
 Version=1.0
 Name=YouTube
-Exec=ravn-launch-webapp https://youtube.com/
-StartupWMClass=chrome-youtube.com__-Default
+Exec=google-chrome-beta --class=chrome-beta-youtube.com__-Default --app="https://youtube.com/"
+StartupWMClass=chrome-beta-youtube.com__-Default
 Terminal=false
 Type=Application
 Icon=ravn-youtube

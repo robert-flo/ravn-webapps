@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Name=Gemini AI Beta
+Exec=google-chrome-beta --class=chrome-beta-gemini.google.com__app-Default --app="https://gemini.google.com/app"
+Terminal=false
+Type=Application
+Icon=gemini-ai
+StartupNotify=true
+StartupWMClass=chrome-beta-gemini.google.com__app-Default
