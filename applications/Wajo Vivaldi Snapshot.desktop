@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=wajo me
+Exec=vivaldi-snapshot --class=vivaldi-snapshot-wajo.ai__fo_-Default --app="https://wajo.ai/fo/"
+Terminal=false
+Icon=wajo
+Categories=Network;
+Keywords=web;webapp;browser;alt-account;vivaldi-snapshot;
+StartupWMClass=vivaldi-snapshot-wajo.ai__fo_-Default
+StartupNotify=true

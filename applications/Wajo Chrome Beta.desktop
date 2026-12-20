@@ -8,3 +8,4 @@ Icon=wajo
 Categories=Network;
 Keywords=web;webapp;browser;alt-account;chrome-beta;
 StartupWMClass=chrome-beta-wajo.ai__fo_-Default
+StartupNotify=true

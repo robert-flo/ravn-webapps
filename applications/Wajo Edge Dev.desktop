@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=wajo ju
+Exec=microsoft-edge-dev --class=msedge-dev-wajo.ai__fo_-Default --app="https://wajo.ai/fo/"
+Terminal=false
+Icon=wajo
+Categories=Network;
+Keywords=web;webapp;browser;alt-account;edge-dev;
+StartupWMClass=msedge-dev-wajo.ai__fo_-Default
+StartupNotify=true

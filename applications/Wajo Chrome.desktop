@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=wajo 25
+Exec=google-chrome-stable --app="https://wajo.ai/fo/"
+Terminal=false
+Icon=wajo
+Categories=Network;
+Keywords=web;webapp;browser;alt-account;chrome;
+StartupWMClass=chrome-wajo.ai__fo_-Default
+StartupNotify=true

@@ -6,5 +6,6 @@ Exec=microsoft-edge-stable --app="https://wajo.ai/fo/"
 Terminal=false
 Icon=wajo
 Categories=Network;
-Keywords=web;webapp;browser;alt-account;
+Keywords=web;webapp;browser;alt-account;edge;
 StartupWMClass=msedge-wajo.ai__fo_-Default
+StartupNotify=true
