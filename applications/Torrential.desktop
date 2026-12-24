@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Torrential
+Comment=Stream films and shows (Original audio + ES/EN subtitles)
+Exec=rf-torrential-webapp auto
+Terminal=false
+Type=Application
+Icon=torrential
+Categories=AudioVideo;Video;Network;
+Keywords=torrent;movies;series;stream;english;original;
+StartupNotify=true
+StartupWMClass=chrome-localhost__-TorrentialEN

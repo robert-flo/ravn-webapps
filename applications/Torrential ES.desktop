@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Torrential ES
+Comment=Stream films and shows (Spanish / Latino audio priority)
+Exec=rf-torrential-webapp es
+Terminal=false
+Type=Application
+Icon=torrential-es
+Categories=AudioVideo;Video;Network;
+Keywords=torrent;movies;series;stream;spanish;espanol;latino;
+StartupNotify=true
+StartupWMClass=chrome-localhost__-TorrentialES

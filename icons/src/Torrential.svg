@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="55%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#bg)"/>
+  <rect x="24" y="24" width="464" height="232" rx="112" fill="url(#shine)"/>
+  <!-- Stream waves -->
+  <path d="M96 344 C148 310, 200 378, 256 344 C312 310, 364 378, 416 344" fill="none" stroke="#bae6fd" stroke-width="24" stroke-linecap="round" opacity="0.9"/>
+  <path d="M124 396 C172 368, 214 424, 256 396 C298 368, 340 424, 388 396" fill="none" stroke="#7dd3fc" stroke-width="18" stroke-linecap="round" opacity="0.7"/>
+  <!-- Bold centered Play triangle -->
+  <path d="M196 128 C196 114, 211 106, 223 113 L358 193 C370 200, 370 218, 358 225 L223 305 C211 312, 196 304, 196 290 Z" fill="#ffffff"/>
+</svg>
